@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autonomous Smart Contract Incident Commander</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M14 2L25 8V20L14 26L3 20V8L14 2Z" stroke="#00e5cc" stroke-width="1.5" fill="none"/>
+        <path d="M14 7L20 10.5V17.5L14 21L8 17.5V10.5L14 7Z" fill="#00e5cc" opacity="0.15"/>
+        <circle cx="14" cy="14" r="3" fill="#00e5cc"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <span class="logo-name">ASCIC</span>
+      <span class="logo-sub">Incident Commander</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">OPERATIONS</div>
+    <button class="nav-item active" data-module="overview" onclick="switchModule('overview', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Overview</span>
+      <span class="nav-badge critical">3</span>
+    </button>
+    <button class="nav-item" data-module="threat" onclick="switchModule('threat', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span>Threat Analysis</span>
+      <span class="nav-badge high">7</span>
+    </button>
+    <button class="nav-item" data-module="severity" onclick="switchModule('severity', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Severity Assessment</span>
+    </button>
+    <button class="nav-item" data-module="governance" onclick="switchModule('governance', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Governance Risk</span>
+      <span class="nav-badge medium">2</span>
+    </button>
+
+    <div class="nav-section-label">INTELLIGENCE</div>
+    <button class="nav-item" data-module="transaction" onclick="switchModule('transaction', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <span>Transaction Trace</span>
+    </button>
+    <button class="nav-item" data-module="mitigation" onclick="switchModule('mitigation', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Emergency Mitigation</span>
+    </button>
+
+    <div class="nav-section-label">REPORTING</div>
+    <button class="nav-item" data-module="incident" onclick="switchModule('incident', this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Incident Reports</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="agent-status">
+      <div class="agent-dot pulsing"></div>
+      <div class="agent-info">
+        <span class="agent-label">AI Agent Active</span>
+        <span class="agent-detail">4 modules running</span>
+      </div>
+    </div>
+    <div class="sidebar-version">v2.4.1 · Protocol Guard</div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrapper">
+
+  <!-- TOP STATUS BAR -->
+  <header class="status-bar">
+    <div class="status-left">
+      <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="status-breadcrumb">
+        <span class="breadcrumb-root">ASCIC</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="breadcrumb-current" id="breadcrumb-current">Overview</span>
+      </div>
+    </div>
+
+    <div class="status-center">
+      <div class="network-pill">
+        <div class="net-dot"></div>
+        <span>Ethereum Mainnet</span>
+      </div>
+      <div class="block-ticker">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+        <span>Block <span id="block-num" class="mono">19,847,332</span></span>
+      </div>
+      <div class="gas-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 14l7-9 7 9"/><path d="M9 14h6"/></svg>
+        <span><span id="gas-price" class="mono">23</span> gwei</span>
+      </div>
+    </div>
+
+    <div class="status-right">
+      <div class="alert-counter" id="alert-counter">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span>3 Active Alerts</span>
+      </div>
+      <div class="system-health">
+        <div class="health-dot ok"></div>
+        <span>Systems Normal</span>
+      </div>
+      <div class="timestamp mono" id="live-time">--:--:-- UTC</div>
+    </div>
+  </header>
+
+  <!-- SCENARIO SELECTOR BAR -->
+  <div class="scenario-bar">
+    <span class="scenario-label">Demo Scenario:</span>
+    <div class="scenario-pills">
+      <button class="scenario-pill active" onclick="loadScenario('reentrancy', this)">Reentrancy Exploit</button>
+      <button class="scenario-pill" onclick="loadScenario('flashloan', this)">Flash Loan Attack</button>
+      <button class="scenario-pill" onclick="loadScenario('governance', this)">Governance Treasury Drain</button>
+      <button class="scenario-pill" onclick="loadScenario('proxy', this)">Proxy Admin Takeover</button>
+    </div>
+    <div class="scenario-status">
+      <div class="run-dot pulsing"></div>
+      <span id="scenario-name-label">Running: Reentrancy Exploit</span>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="content" id="main-content">
+
+    <!-- =================== OVERVIEW MODULE =================== -->
+    <section class="module active" id="module-overview">
+
+      <!-- KPI Row -->
+      <div class="kpi-row">
+        <div class="kpi-card critical">
+          <div class="kpi-header">
+            <span class="kpi-label">Threat Level</span>
+            <div class="severity-badge critical">CRITICAL</div>
+          </div>
+          <div class="kpi-value" id="kpi-threat">9.4</div>
+          <div class="kpi-meta">
+            <span class="kpi-change up">↑ 2.1 from baseline</span>
+          </div>
+          <div class="kpi-sparkline">
+            <svg viewBox="0 0 120 32" preserveAspectRatio="none">
+              <polyline points="0,28 20,24 40,26 60,18 80,12 100,8 120,4" fill="none" stroke="#ff3b3b" stroke-width="1.5" opacity="0.8"/>
+              <polyline points="0,32 0,28 20,24 40,26 60,18 80,12 100,8 120,4 120,32" fill="url(#redGrad)" opacity="0.15"/>
+              <defs><linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3b3b"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs>
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Contracts Monitored</span>
+            <div class="status-indicator active"></div>
+          </div>
+          <div class="kpi-value mono" id="kpi-contracts">1,247</div>
+          <div class="kpi-meta">
+            <span class="kpi-change up">+14 this session</span>
+          </div>
+          <div class="kpi-sparkline">
+            <svg viewBox="0 0 120 32" preserveAspectRatio="none">
+              <polyline points="0,20 20,18 40,22 60,14 80,16 100,12 120,10" fill="none" stroke="#00e5cc" stroke-width="1.5" opacity="0.8"/>
+              <polyline points="0,32 0,20 20,18 40,22 60,14 80,16 100,12 120,10 120,32" fill="url(#cyanGrad)" opacity="0.15"/>
+              <defs><linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00e5cc"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs>
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card warning">
+          <div class="kpi-header">
+            <span class="kpi-label">Anomalous Txns</span>
+            <div class="severity-badge high">HIGH</div>
+          </div>
+          <div class="kpi-value mono" id="kpi-txns">847</div>
+          <div class="kpi-meta">
+            <span class="kpi-change up">↑ 312% spike detected</span>
+          </div>
+          <div class="kpi-sparkline">
+            <svg viewBox="0 0 120 32" preserveAspectRatio="none">
+              <polyline points="0,28 20,26 40,24 60,20 80,10 100,6 120,2" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.8"/>
+              <polyline points="0,32 0,28 20,26 40,24 60,20 80,10 100,6 120,2 120,32" fill="url(#amberGrad)" opacity="0.15"/>
+              <defs><linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs>
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Funds at Risk</span>
+            <div class="severity-badge critical">CRITICAL</div>
+          </div>
+          <div class="kpi-value" id="kpi-funds">$4.2M</div>
+          <div class="kpi-meta">
+            <span class="kpi-note">Across 3 protocols</span>
+          </div>
+          <div class="kpi-sparkline">
+            <svg viewBox="0 0 120 32" preserveAspectRatio="none">
+              <polyline points="0,30 20,28 40,26 60,20 80,8 100,4 120,2" fill="none" stroke="#ff6b35" stroke-width="1.5" opacity="0.8"/>
+              <polyline points="0,32 0,30 20,28 40,26 60,20 80,8 100,4 120,2 120,32" fill="url(#orangeGrad)" opacity="0.15"/>
+              <defs><linearGradient id="orangeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff6b35"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="main-grid">
+
+        <!-- LEFT: Threat Feed + Agent Activity -->
+        <div class="grid-left">
+
+          <!-- Active Incidents -->
+          <div class="panel" id="active-incidents-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <div class="panel-dot critical pulsing"></div>
+                Active Incidents
+              </div>
+              <div class="panel-actions">
+                <span class="incident-count" id="incident-count-badge">3 Open</span>
+                <button class="panel-btn" onclick="switchModule('incident', document.querySelector('[data-module=incident]'))">View All →</button>
+              </div>
+            </div>
+            <div class="incident-list" id="incident-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Agent Activity Feed -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <div class="panel-dot cyan pulsing"></div>
+                AI Agent Activity
+              </div>
+              <span class="live-badge">LIVE</span>
+            </div>
+            <div class="agent-feed" id="agent-feed">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Threat Map + Stats -->
+        <div class="grid-right">
+
+          <!-- Threat Analysis Summary -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Threat Topology</div>
+              <button class="panel-btn" onclick="switchModule('threat', document.querySelector('[data-module=threat]'))">Analyze →</button>
+            </div>
+            <div class="threat-topology" id="threat-topology">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Risk Radar -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Risk Radar</div>
+              <div class="severity-badge medium">ELEVATED</div>
+            </div>
+            <div class="risk-radar-container">
+              <canvas id="riskRadar" width="240" height="240"></canvas>
+              <div class="risk-radar-labels" id="radar-labels"></div>
+            </div>
+            <div class="risk-legend" id="risk-legend"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== THREAT ANALYSIS MODULE =================== -->
+    <section class="module" id="module-threat">
+      <div class="module-header">
+        <div>
+          <h1 class="module-title">Threat Analysis Engine</h1>
+          <p class="module-subtitle">AI-powered detection across 14 vulnerability vectors · Block <span class="mono" id="threat-block">19,847,332</span></p>
+        </div>
+        <div class="module-header-actions">
+          <button class="btn-secondary" onclick="runThreatScan()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Deep Scan
+          </button>
+          <button class="btn-primary" id="threat-run-btn" onclick="runAIAnalysis('threat')">Run AI Analysis</button>
+        </div>
+      </div>
+
+      <div class="threat-grid">
+        <!-- Vulnerability Cards -->
+        <div class="vuln-card critical" id="vuln-reentrancy">
+          <div class="vuln-header">
+            <div class="vuln-icon critical">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="vuln-title-group">
+              <div class="vuln-name">Reentrancy Attack</div>
+              <div class="severity-badge critical">CRITICAL · 9.4</div>
+            </div>
+            <div class="vuln-confidence">
+              <span class="conf-label">Confidence</span>
+              <span class="conf-value mono">97.3%</span>
+            </div>
+          </div>
+          <div class="vuln-body">
+            <p class="vuln-desc">Recursive external call detected in <code>withdraw()</code>. State variables mutated after external call at depth ≥4. CEI pattern violation confirmed.</p>
+            <div class="vuln-meta-row">
+              <div class="vuln-meta-item">
+                <span class="meta-label">Target Contract</span>
+                <span class="meta-val mono">0x7a2f...3e91</span>
+              </div>
+              <div class="vuln-meta-item">
+                <span class="meta-label">Call Depth</span>
+                <span class="meta-val mono critical-text">8 levels</span>
+              </div>
+              <div class="vuln-meta-item">
+                <span class="meta-label">ETH at Risk</span>
+                <span class="meta-val mono critical-text">847.3 ETH</span>
+              </div>
+              <div class="vuln-meta-item">
+                <span class="meta-label">Detected</span>
+                <span class="meta-val mono">00:03:47 ago</span>
+              </div>
+            </div>
+            <div class="vuln-callstack">
+              <div class="callstack-label">CALL STACK TRACE</div>
+              <div class="callstack-items" id="threat-callstack">
+                <div class="callstack-item"><span class="cs-depth">→ 01</span><span class="cs-fn">LendingPool.withdraw(uint256)</span><span class="cs-addr mono">0x7a2f...3e91</span></div>
+                <div class="callstack-item"><span class="cs-depth">→ 02</span><span class="cs-fn">ERC20.transfer(address,uint256)</span><span class="cs-addr mono">0x4f1a...88c2</span></div>
+                <div class="callstack-item critical-item"><span class="cs-depth critical-text">→ 03</span><span class="cs-fn critical-text">ExploitContract.receive()</span><span class="cs-addr mono critical-text">0xdead...beef</span></div>
+                <div class="callstack-item critical-item"><span class="cs-depth critical-text">↺ 04</span><span class="cs-fn critical-text">LendingPool.withdraw(uint256) [REENTRY]</span><span class="cs-addr mono critical-text">0x7a2f...3e91</span></div>
+                <div class="callstack-item critical-item faded"><span class="cs-depth">↺ ...</span><span class="cs-fn">Recursion continues (×8)</span><span class="cs-addr mono">...</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="vuln-actions">
+            <button class="btn-danger" onclick="switchModule('mitigation', document.querySelector('[data-module=mitigation]'))">Emergency Pause</button>
+            <button class="btn-secondary" onclick="switchModule('transaction', document.querySelector('[data-module=transaction]'))">Trace Transaction</button>
+            <button class="btn-ghost">Mark False Positive</button>
+          </div>
+        </div>
+
+        <!-- Flash Loan Card -->
+        <div class="vuln-card high" id="vuln-flashloan">
+          <div class="vuln-header">
+            <div class="vuln-icon high">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div class="vuln-title-group">
+              <div class="vuln-name">Flash Loan Manipulation</div>
+              <div class="severity-badge high">HIGH · 8.1</div>
+            </div>
+            <div class="vuln-confidence">
+              <span class="conf-label">Confidence</span>
+              <span class="conf-value mono">84.7%</span>
+            </div>
+          </div>
+          <div class="vuln-body">
+            <p class="vuln-desc">Massive uncollateralized loan of 12,000 WETH detected in single block. Price oracle manipulation via DEX liquidity shift followed by arbitrage extraction.</p>
+            <div class="vuln-meta-row">
+              <div class="vuln-meta-item">
+                <span class="meta-label">Loan Source</span>
+                <span class="meta-val mono">AAVE V3</span>
+              </div>
+              <div class="vuln-meta-item">
+                <span class="meta-label">Loan Amount</span>
+                <span class="meta-val mono high-text">12,000 WETH</span>
+              </div>
+              <div class="vuln-meta-item">
+                <span class="meta-label">Price Impact</span>
+                <span class="meta-val mono high-text">-34.2%</span>
+              </div>
+              <div class="vuln-meta-item">
+                <span class="meta-label">Profit Extracted</span>
+                <span class="meta-val mono high-text">$2.1M</span>
+              </div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-item">
+                <span class="progress-label">Oracle Deviation</span>
+                <div class="progress-bar-wrap"><div class="progress-bar high" style="width:82%"></div></div>
+                <span class="progress-val mono">82%</span>
+              </div>
+              <div class="progress-item">
+                <span class="progress-label">Liquidation Risk</span>
+                <div class="progress-bar-wrap"><div class="progress-bar critical" style="width:91%"></div></div>
+                <span class="progress-val mono">91%</span>
+              </div>
+            </div>
+          </div>
+          <div class="vuln-actions">
+            <button class="btn-warning" onclick="switchModule('mitigation', document.querySelector('[data-module=mitigation]'))">Freeze Oracle</button>
+            <button class="btn-secondary" onclick="switchModule('transaction', document.querySelector('[data-module=transaction]'))">Trace Transaction</button>
+          </div>
+        </div>
+
+        <!-- Signature Anomaly Card -->
+        <div class="vuln-card medium">
+          <div class="vuln-header">
+            <div class="vuln-icon medium">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="vuln-title-group">
+              <div class="vuln-name">Access Control Anomaly</div>
+              <div class="severity-badge medium">MEDIUM · 6.3</div>
+            </div>
+            <div class="vuln-confidence">
+              <span class="conf-label">Confidence</span>
+              <span class="conf-value mono">71.2%</span>
+            </div>
+          </div>
+          <div class="vuln-body">
+            <p class="vuln-desc">Unusual privileged role assignment detected. <code>grantRole(ADMIN)</code> called from EOA without prior timelock or multisig quorum verification.</p>
+            <div class="vuln-meta-row">
+              <div class="vuln-meta-item">
+                <span class="meta-label">Function</span>
+                <span class="meta-val mono">grantRole(bytes32,address)</span>
+              </div>
+              <div class="vuln-meta-item">
+                <span class="meta-label">Caller Type</span>
+                <span class="meta-val mono medium-text">EOA (No multisig)</span>
+              </div>
+            </div>
+          </div>
+          <div class="vuln-actions">
+            <button class="btn-secondary">Investigate Role</button>
+            <button class="btn-ghost">Suppress Alert</button>
+          </div>
+        </div>
+
+        <!-- Threat Timeline -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">Attack Timeline</div>
+            <div class="severity-badge critical">Active · Real-time</div>
+          </div>
+          <div class="attack-timeline" id="attack-timeline">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== SEVERITY ASSESSMENT MODULE =================== -->
+    <section class="module" id="module-severity">
+      <div class="module-header">
+        <div>
+          <h1 class="module-title">Severity Assessment</h1>
+          <p class="module-subtitle">CVSS v3.1 scoring framework · AI-enhanced impact modeling</p>
+        </div>
+        <button class="btn-primary" onclick="runAIAnalysis('severity')">Recalculate Score</button>
+      </div>
+
+      <div class="severity-grid">
+        <!-- CVSS Breakdown -->
+        <div class="panel cvss-panel">
+          <div class="panel-header">
+            <div class="panel-title">CVSS Score Breakdown</div>
+            <div class="cvss-total-badge" id="cvss-total">9.4 <span>CRITICAL</span></div>
+          </div>
+          <div class="cvss-breakdown" id="cvss-breakdown">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Impact Matrix -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Impact Matrix</div>
+          </div>
+          <div class="impact-matrix" id="impact-matrix">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Exploit Probability -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Exploit Probability Model</div>
+            <span class="live-badge">AI</span>
+          </div>
+          <div class="exploit-prob" id="exploit-prob">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Protocol Comparison -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">Historical Incident Comparison</div>
+          </div>
+          <div class="comparison-table" id="comparison-table">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== GOVERNANCE RISK MODULE =================== -->
+    <section class="module" id="module-governance">
+      <div class="module-header">
+        <div>
+          <h1 class="module-title">Governance Risk Intelligence</h1>
+          <p class="module-subtitle">On-chain governance monitoring · Proposal threat analysis · DAO treasury security</p>
+        </div>
+        <button class="btn-primary" onclick="runAIAnalysis('governance')">Scan Proposals</button>
+      </div>
+
+      <div class="governance-grid">
+        <!-- Suspicious Proposals -->
+        <div class="panel gov-proposals-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-dot critical pulsing"></div>
+              Active Proposals — Risk Flagged
+            </div>
+            <div class="severity-badge high">2 Critical</div>
+          </div>
+          <div class="proposals-list" id="proposals-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Treasury Monitor -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Treasury Security Monitor</div>
+          </div>
+          <div class="treasury-monitor" id="treasury-monitor">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Vote Distribution -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">Voting Power Concentration Analysis</div>
+            <div class="severity-badge medium">RISK: Centralized</div>
+          </div>
+          <div class="vote-distribution" id="vote-distribution">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== TRANSACTION TRACE MODULE =================== -->
+    <section class="module" id="module-transaction">
+      <div class="module-header">
+        <div>
+          <h1 class="module-title">Transaction Intelligence</h1>
+          <p class="module-subtitle">On-chain execution trace · MEV analysis · Fund flow mapping</p>
+        </div>
+        <button class="btn-primary" onclick="runAIAnalysis('transaction')">Trace Active Txn</button>
+      </div>
+
+      <div class="tx-search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="tx-search-input" id="tx-hash-input" placeholder="Enter transaction hash or address..." value="0xd4f78a3e2b91cc44a8f1e7c2d3b4e5f6a7b8c9d0" />
+        <button class="tx-trace-btn" onclick="runAIAnalysis('transaction')">Trace →</button>
+      </div>
+
+      <div class="tx-grid">
+        <!-- Transaction Overview -->
+        <div class="panel tx-overview-panel">
+          <div class="panel-header">
+            <div class="panel-title">Transaction Overview</div>
+            <div class="severity-badge critical">EXPLOIT</div>
+          </div>
+          <div class="tx-overview" id="tx-overview">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Fund Flow -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Fund Flow Map</div>
+          </div>
+          <div class="fund-flow" id="fund-flow">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Execution Trace -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">EVM Execution Trace</div>
+            <div class="panel-actions">
+              <span class="mono small-text" style="color: var(--text-muted)">Gas: 847,293 / 900,000</span>
+            </div>
+          </div>
+          <div class="execution-trace" id="execution-trace">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== MITIGATION MODULE =================== -->
+    <section class="module" id="module-mitigation">
+      <div class="module-header">
+        <div>
+          <h1 class="module-title">Emergency Mitigation Center</h1>
+          <p class="module-subtitle">AI-generated countermeasures · One-click circuit breakers · Protocol defense playbooks</p>
+        </div>
+        <div class="module-header-actions">
+          <div class="severity-badge critical blink-badge">CRITICAL ACTION REQUIRED</div>
+        </div>
+      </div>
+
+      <!-- Emergency Actions Strip -->
+      <div class="emergency-strip" id="emergency-strip">
+        <div class="emergency-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          EMERGENCY CONTROLS
+        </div>
+        <button class="emergency-btn pause-btn" onclick="executeAction('pause')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          Pause Protocol
+        </button>
+        <button class="emergency-btn freeze-btn" onclick="executeAction('freeze')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+          Freeze Funds
+        </button>
+        <button class="emergency-btn revoke-btn" onclick="executeAction('revoke')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          Revoke Allowances
+        </button>
+        <button class="emergency-btn upgrade-btn" onclick="executeAction('upgrade')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Emergency Upgrade
+        </button>
+      </div>
+
+      <div class="mitigation-grid">
+        <!-- AI Recommendations -->
+        <div class="panel recommendations-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="live-badge ai-badge">AI</span>
+              Recommended Actions
+            </div>
+            <span class="mono small-text" style="color: var(--text-muted)">Generated 00:01:23 ago</span>
+          </div>
+          <div class="recommendations-list" id="recommendations-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Mitigation Playbook -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Defense Playbook</div>
+            <div class="severity-badge medium">Active</div>
+          </div>
+          <div class="playbook-steps" id="playbook-steps">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Action Log -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">Mitigation Action Log</div>
+            <span class="live-badge">LIVE</span>
+          </div>
+          <div class="action-log" id="action-log">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== INCIDENT REPORT MODULE =================== -->
+    <section class="module" id="module-incident">
+      <div class="module-header">
+        <div>
+          <h1 class="module-title">Incident Report Center</h1>
+          <p class="module-subtitle">AI-generated post-mortems · Timeline reconstruction · Regulatory disclosure drafts</p>
+        </div>
+        <button class="btn-primary" onclick="generateReport()">Generate AI Report</button>
+      </div>
+
+      <div class="incident-grid">
+        <!-- Report List -->
+        <div class="panel report-list-panel">
+          <div class="panel-header">
+            <div class="panel-title">Incident Reports</div>
+            <span class="incident-count">4 Reports</span>
+          </div>
+          <div class="report-list" id="report-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Report Viewer -->
+        <div class="panel report-viewer-panel" id="report-viewer-panel">
+          <div class="panel-header">
+            <div class="panel-title" id="report-viewer-title">Select a report to view</div>
+            <div class="panel-actions" id="report-viewer-actions"></div>
+          </div>
+          <div class="report-content" id="report-content">
+            <div class="report-empty">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <p>Select an incident report from the list</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- AI PROCESSING OVERLAY -->
+<div class="ai-overlay" id="ai-overlay">
+  <div class="ai-overlay-content">
+    <div class="ai-spinner">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" stroke="rgba(0,229,204,0.15)" stroke-width="2"/>
+        <path d="M24 4A20 20 0 0144 24" stroke="#00e5cc" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="ai-overlay-text" id="ai-overlay-text">Running threat analysis...</div>
+    <div class="ai-overlay-sub" id="ai-overlay-sub">Analyzing 847 transactions across 1,247 contracts</div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATIONS -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- CreateOS Badge -->
+<style>
+  #createos-badge {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+    font-size: 11px;
+    font-weight: 500;
+    color: #374151;
+    text-decoration: none;
+    font-family: system-ui, sans-serif;
+  }
+  #createos-badge:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  #createos-badge img { width: 14px; height: 14px; }
+</style>
+<a id="createos-badge" href="https://createos.sh/app" target="_blank" rel="noopener noreferrer">
+  <img src="https://nodeops.network/SymbolBlack.svg" alt="" />
+  Built with CreateOS
+</a>
+
+<script src="script.js"></script>
+</body>
+</html>
